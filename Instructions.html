@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Family Authenticator QR Tool Setup (Windows)</title>
+  <style>
+    :root { --bg:#0b0f14; --card:#111826; --text:#e6edf3; --muted:#9db0c3; --accent:#61dafb; --warn:#f39c12; --bad:#e74c3c; }
+    body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; background:var(--bg); color:var(--text); }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 28px 18px 60px; }
+    h1 { font-size: 26px; margin: 0 0 10px; }
+    h2 { font-size: 18px; margin: 22px 0 10px; }
+    p, li { color: var(--muted); line-height: 1.5; }
+    .card { background: var(--card); border: 1px solid rgba(255,255,255,0.06); border-radius: 14px; padding: 16px; margin: 14px 0; }
+    .pill { display:inline-block; font-size: 12px; padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.12); color: var(--muted); }
+    .codebox { position: relative; margin-top: 10px; }
+    pre { margin: 0; padding: 12px; border-radius: 12px; background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.08); overflow-x: auto; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 13px; color: #d7e6ff; }
+    button.copy{
+      position:absolute; top:10px; right:10px;
+      padding: 7px 10px; border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.15);
+      background: rgba(255,255,255,0.06);
+      color: var(--text); cursor: pointer;
+    }
+    button.copy:hover { border-color: rgba(255,255,255,0.28); }
+    .note { border-left: 4px solid rgba(97,218,251,0.8); padding-left: 12px; }
+    .warn { border-left-color: var(--warn); }
+    .bad { border-left-color: var(--bad); }
+    a { color: var(--accent); }
+    .small { font-size: 13px; }
+    .footer { margin-top: 26px; color: var(--muted); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Family Authenticator QR Tool Setup (Windows)</h1>
+    <p class="small">
+      This guide helps you run a small local tool that generates a QR code for a shared one-time passcode (TOTP) in an authenticator app.
+      Everything runs locally on your computer.
+    </p>
+
+    <div class="card note warn">
+      <h2>Note: EACH QR CODE YOU GENERATE WITH THIS APP IS UNIQUE. You must scan the same QR code as your family or friend to share a OTP</h2>
+      <ul>
+        <li>The QR code and “Base32 secret” are effectively a password. Anyone who gets them can generate valid codes.</li>
+        <li>Do not post the QR or secret publicly. Avoid emailing the QR image.</li>
+        <li>After everyone scans the QR into an authenticator app, delete the QR PNG and empty Recycle Bin.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>Step 1: Install Python (if needed)</h2>
+      <p>If Python is already installed, skip this step.</p>
+      <ul>
+        <li>Download Python: <a href="https://www.python.org/downloads/" target="_blank" rel="noreferrer">python.org/downloads</a></li>
+        <li>During install, check <b>“Add Python to PATH”</b>.</li>
+      </ul>
+
+      <div class="codebox" data-copy>
+        <button class="copy" type="button">Copy</button>
+        <pre><code>python --version
+py --version</code></pre>
+      </div>
+
+      <p class="small">
+        In PowerShell, either <span class="pill">python</span> or <span class="pill">py</span> should print a version like Python 3.x.x.
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>Step 2: Save the tool file</h2>
+      <p>
+        Save the script you were sent as: <span class="pill">family_totp_tool.py</span> in a folder you can find (Desktop or Downloads).
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>Step 3: Open PowerShell and go to the folder with the script</h2>
+      <ol>
+        <li>Open <b>PowerShell</b>.</li>
+        <li>Go to the folder where you saved <span class="pill">family_totp_tool.py</span>.</li>
+        <li>Run <span class="pill">dir</span> and confirm you see the file listed.</li>
+      </ol>
+
+      <p class="small"><b>Tip:</b> In File Explorer, open the folder, click the address bar, copy the path, then paste it below.</p>
+
+      <div class="codebox" data-copy>
+        <button class="copy" type="button">Copy</button>
+        <pre><code>cd "PASTE-YOUR-FOLDER-PATH-HERE"
+dir</code></pre>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Step 4: Install dependencies (one-time)</h2>
+      <p>This installs the small libraries the tool needs. You only do this once.</p>
+
+      <div class="codebox" data-copy>
+        <button class="copy" type="button">Copy</button>
+        <pre><code>python -m pip install pyotp qrcode[pil] pillow
+# If python does not work, try:
+py -m pip install pyotp qrcode[pil] pillow</code></pre>
+      </div>
+
+      <p class="small">
+        If you get a permissions error, use the user install:
+        <span class="pill">python -m pip install --user ...</span>
+      </p>
+    </div>
+
+    <div class="card note">
+      <h2>Step 5: Run the tool (opens a window)</h2>
+      <p>
+        This opens a small app window with text boxes. You’ll enter:
+        <span class="pill">Issuer</span> (group name),
+        <span class="pill">Code name</span> (label),
+        <span class="pill">QR filename</span>,
+        and choose a <span class="pill">folder</span> to save the QR image.
+      </p>
+
+      <div class="codebox" data-copy>
+        <button class="copy" type="button">Copy</button>
+        <pre><code>python family_totp_tool.py
+# If python does not work, try:
+py family_totp_tool.py</code></pre>
+      </div>
+
+      <p class="small">
+        Example values:
+        Issuer = <span class="pill">Santa</span>,
+        Code name = <span class="pill">Secret North Pole</span>,
+        QR filename = <span class="pill">north_pole_qr.png</span>
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>Step 6: Generate and save the QR</h2>
+      <ol>
+        <li>In the app window, fill in the text boxes.</li>
+        <li>Click <span class="pill">Generate QR</span>.</li>
+        <li>The tool saves a PNG file in the folder you chose and shows a preview.</li>
+        <li>The tool also shows the Base32 secret and a <span class="pill">Copy Secret</span> button (treat it like a password).</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h2>Step 7: Scan the QR code with an Authenticator app</h2>
+      <ol>
+        <li>Open the saved PNG so the QR code is visible on your screen.</li>
+        <li>On each family member’s phone, open an authenticator app (Google Authenticator, Microsoft Authenticator, Authy, etc.).</li>
+        <li>Use the app’s <span class="pill">Add</span> / <span class="pill">+</span> option and choose <span class="pill">Scan a QR code</span>.</li>
+        <li>Scan the QR code. The new entry should appear immediately.</li>
+      </ol>
+
+      <p class="small note warn">
+        After everyone has scanned it, delete the PNG file and empty Recycle Bin.
+      </p>
+
+      <p class="small">
+        You can also use this same QR/secret in any Family App that supports one-time passcodes (TOTP) or a built-in authenticator feature.
+      </p>
+    </div>
+
+    <div class="card note bad">
+      <h2>Troubleshooting</h2>
+      <ul>
+        <li><b>The window doesn’t open:</b> confirm you ran the command from the folder containing <span class="pill">family_totp_tool.py</span> (check with <span class="pill">dir</span>).</li>
+        <li><b>Authenticator won’t scan:</b> zoom in on the QR image, increase screen brightness, or open the PNG full-screen.</li>
+        <li><b>Codes don’t match between phones:</b> set each phone’s date/time to automatic.</li>
+        <li><b>“python” not recognized:</b> try <span class="pill">py</span>. If neither works, reinstall Python and select “Add Python to PATH”.</li>
+      </ul>
+    </div>
+
+    <div class="footer">
+      This page is just instructions. It does not run code or install anything by itself.
+    </div>
+  </div>
+
+  <script>
+    // Copy-to-clipboard buttons for code blocks
+    document.querySelectorAll("[data-copy]").forEach(box => {
+      const btn = box.querySelector("button.copy");
+      const code = box.querySelector("pre").innerText;
+      btn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(code.trim());
+          const old = btn.textContent;
+          btn.textContent = "Copied";
+          setTimeout(() => btn.textContent = old, 900);
+        } catch (e) {
+          btn.textContent = "Copy failed";
+          setTimeout(() => btn.textContent = "Copy", 1200);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
